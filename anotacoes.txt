@@ -1,0 +1,202 @@
+daltonlab@DaltonSoares:~/python-devops$ export AMBIENTE="producao"
+daltonlab@DaltonSoares:~/python-devops$ echo "AMBIENTE: $AMBIENTE"
+AMBIENTE: producao
+daltonlab@DaltonSoares:~/python-devops$ export API_KEY="chave-producao"
+daltonlab@DaltonSoares:~/python-devops$ echo "API_KEY: $API_KEY"
+API_KEY: chave-producao
+
+# Importando a biblioteca os que interage com o sistema operacional.
+    import os
+# Através do os.getenv pegando o valor da variável de ambiente API_KEY
+    api_key = os.getenv('API_KEY')
+    print(f"API_KEY: {api_key}")
+    API_KEY: chave-producao
+
+# Com valor padrao caso a variável de ambiente (CHAVE_AMBIENTE) não exista.
+# Caso não seja passado um valor padrão e a variável não exista, o valor será None.
+    chave_ambiente = os.getenv('CHAVE_AMBIENTE', 'desenvolvimento')
+    print(f"CHAVE_AMBIENTE: {chave_ambiente}")
+    CHAVE_AMBIENTE: desenvolvimento # Variável CHAVE_AMBIENTE não existe.
+
+# Existe o os.environ para pegar as variáveis de ambiente porém caso não exista
+# a variavel ele retorna KeyError. 
+# Usando o os.getenv caso não exista ele retorna None, não explode um erro.
+
+    os.environ['AMBIENTE']
+    Traceback (most recent call last):
+    File "<stdin>", line 1, in <module>
+    File "<frozen os>", line 685, in __getitem__
+    KeyError: 'AMBIENTE'
+
+# os.getenv com erro.
+    retorno=os.getenv('AMBIENTE')
+    print(retorno)
+    None
+
+# Para iterar sobre as variáveis de ambiente.
+    for key, value in os.environ.items():
+...     if key.startswith('Python3'):
+...             print(f"{key}={value}")
+
+# Pode-se exportar uma variável dentro do python.
+# É a mesma coisa que fazer no termina export NOVA_VAR="valor_temporario"
+# E tem o mesmo problema também, essa variável só existe nessa sessão.
+    >>> os.environ['NOVA_VAR'] = 'valor_temporario'
+    >>> print(f"Dentro do Python: {os.environ['NOVA_VAR']}")
+    Dentro do Python: valor_temporario
+
+Quando as variáveis são pre-prequisito para execução do programa,
+elas precisam sempre ser documentadas, colocar no README é interessante
+Também colocar no --help do programa é uma boa opção.
+
+>>> import os
+>>> from pathlib import Path
+>>> ambiente = os.getenv('AMBIENTE', 'development')
+>>> if env_file.exists():
+...     with open(env_file) as f:
+...             for linha in f:
+...                     linha = linha.strip()
+...                     if '=' in linha and not linha.startswith('#'):
+...                             key, value = linha.split('=', 1)
+...                             os.environ[key] = value
+... 
+>>> 
+>>> print(f"Ambiente {ambiente} carregado!")
+
+Assim como em um shell do linux posso passar uma variável em tempo de execução
+também é possível no python.
+    env USER="new-dalton" ./ambiente_demo.py  #linux
+    USER="estudante" python3 ambiente_demo.py #python
+
+CONCLUSÃO:
+    O ambiente determina o comportamento
+    Cada sessão é isolada
+    PATH controla onde encontrar executáveis
+    Python lê mas não persiste mudanças
+    Documente e valide sempre!
+-------------------------------------------------------------------------------
+
+INSTALAÇÃO DO PYTHON
+Quando está disponível fazer a instalação via gerenciador de pacotes é melhor.
+O próprio gerenciador de pacotes vai se responsabilisar para atualizar patchs
+com comandos como apt update ou apt upgrade.
+    apt install python3
+
+Fazer instalação manual
+    Vai no site do python em downloads, busca o último release estável.
+    Vai ser através do configure e o make. 
+    O mais importante é ler o README que lá está tudo detalhado.
+
+Instalação do UV
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+
+UV Shell autocompletion
+    echo 'eval "$(uv generate-shell-completion bash)"' >> ~/.bashrc
+
+Atualizar a lista de versões do python disponíveis.
+    uv self update
+
+Instalando o python
+    uv python install 3.14
+
+Rodar os comandos
+    uv run python
+    Python 3.14.0rc2 (main, Sep  2 2025, 14:20:56) [Clang 20.1.4 ] on linux
+    Type "help", "copyright", "credits" or "license" for more information.
+
+Instalando e executando uma versão diferente do python
+    uv python install 3.9
+    uv run -p 3.9 python
+
+Com a possibilidade de usar mais de uma versão é possível definir uma versão 
+para cada projeto. Com o comando pin, sempre que usar uv run python dentro do
+diretório específico será utilizado a versão "pinada". 
+    uv python pin 3.14
+
+Para definir o python global
+    uv python pin --global 3.14
+    Pinned `/home/daltonlab/.config/uv/.python-version` to `3.14`
+
+Desinstalar o python no uv
+    uv python unistall 3.9
+
+-------------------------------------------------------------------------------
+Virtual Environment
+
+Como o python encontra módulos?
+
+import request # Como isso funciona?
+    python3 -m site
+    sys.path = [
+        '/home/daltonlab/python-devops',
+        '/usr/lib/python312.zip',
+        '/usr/lib/python3.12',
+        '/usr/lib/python3.12/lib-dynload',
+        '/usr/local/lib/python3.12/dist-packages',
+        '/usr/lib/python3/dist-packages',
+    ]
+    USER_BASE: '/home/daltonlab/.local' (exists)
+    USER_SITE: '/home/daltonlab/.local/lib/python3.12/site-packages' (doesn't exist)
+    ENABLE_USER_SITE: True
+
+Quando o import é executado ele busca o módulo nos dirs do sys.path;
+
+Caso você queria manipular o sys.path pode executar o seguinte:
+PYTHONPATH="/tmp/custom" python3
+
+Assim o módulo dentro de /tmp/custom estará disponível.
+    PYTHONPATH="/tmp/custom" python3
+    Python 3.12.3 (main, Aug 14 2025, 17:47:21) [GCC 13.3.0] on linux
+    Type "help", "copyright", "credits" or "license" for more information.
+    >>> import sys
+    >>> sys.path
+    ['', '/tmp/custom', '/usr/lib/python312.zip', '/usr/lib/python3.12',
+    '/usr/lib/python3.12/lib-dynload', '/usr/local/lib/python3.12/dist-packages',
+    '/usr/lib/python3/dist-packages']
+    >>>     
+Ou ainda de dentro do python é possível manipular o sys.path.
+    sys.path[0]="/tmp" ou
+    sys.path.insert(0, '/tmp/novo')
+-------------------------------------------------------------------------------
+
+CRIANDO UM AMBIENTE VIRTUAL
+
+Criar, ativar e desativar o venv
+    python -m venv .venv # Criando o virtual env
+    source ./.venv/bin/activate # Ativando o ambiente do virtual env.
+    source ./.venv/bin/deactivate
+
+Foi recomendado utilizar o pip via python -m pip porque se usar direto o pip
+corre-se o risco de instalar o pacote no s.o em vez de dentro da venv.
+    python -m pip install nome_biblioteca
+
+Não é recomendado pois a venv serve justamente para isolar o ambiente mas em
+alguns casos se for necessário utilizar pacotes instalados no s.o, ativar a venv
+dessa maneira:
+    python -m venv --system-site-packages .venv
+
+Problemas do workflow tradicional
+    Você pode esquecer de ativar a venv
+    Instalar no ambiente errado
+    Gerenciar múltiplas venvs
+    Sincronizar dependências
+
+UV: A SOLUÇÃO MODERNA
+uv init . --bare
+uv add django
+uv run django-admin
+
+Para instalar pacotes via uv:
+    uv add django
+    uv add dynaconf
+Para utilizar o django-admin com o uv. 
+    uv run django-admin
+Iniciando uma aplicaçao simples com o uv
+    uv init meu_app
+    
+
+ 
+
+
+
+
